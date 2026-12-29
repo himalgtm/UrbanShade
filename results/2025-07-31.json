@@ -1,0 +1,12 @@
+{
+  "scene": "LC08_L2SP_027037_20250731_02_T1",
+  "timestamp": "2025-07-31T17:02:06.329213Z",
+  "county_pixels": 2738597,
+  "retained_pixels": 2538724,
+  "retained_pct": 92.7,
+  "p05_median_p95_C": [
+    40.68,
+    49.92,
+    56.21
+  ]
+}
