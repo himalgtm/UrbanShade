@@ -1,3 +1,7 @@
 cache/
 .venv/
 __pycache__/
+
+results/????-??-??.*
+!results/2025-07-31.*
+.env

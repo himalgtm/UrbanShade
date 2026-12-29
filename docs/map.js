@@ -7,30 +7,39 @@ let year=3,layer=0,F=false,scale=1,x=0,y=0,point=null,raw=[],ready=false;
 const temp=t=>(F?t*1.8+32:t).toFixed(1)+'°'+(F?'F':'C');
 const palettes=[['#256276','#56a69b','#c2d9ae','#f8e5a4','#f3aa61','#d76a42','#a23336','#581d36'],
 ['#dce5df','#f3d298','#eb9657','#c3523c','#782337'],
-['#f0ede2','#d6e5d8','#acd0bd','#78b6a3','#459686','#226d66','#144940']];
+['#f0ede2','#d6e5d8','#acd0bd','#78b6a3','#459686','#226d66','#144940'],
+['#a18b77','#e5d5ab','#c1d38c','#77aa61','#36734c','#073f37'],
+['#f5f1da','#c2d7ac','#87b98a','#43816e','#12493d']];
 function color(list,t){
  let v=Math.min(1,Math.max(0,t))*(list.length-1),i=Math.min(Math.floor(v),list.length-2);
  return [1,3,5].map(n=>Math.round(parseInt(list[i].slice(n,n+2),16)*(1-v+i)+parseInt(list[i+1].slice(n,n+2),16)*(v-i)));
 }
 function update(){
+ $('#mode').selectedIndex=layer;
  const a=years[year],repeat=layer===1, colors=palettes[layer];
- $('nav').hidden=$('#yearTitle').hidden=repeat;
+ $('nav').hidden=$('#yearTitle').hidden=repeat||layer===4;
  $('nav').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===year));
  $('#units').textContent=F?'°F / °C':'°C / °F';
- $('#units').hidden=layer!==0;
- $('#legend').textContent=['Median surface temperature','Summers in the hottest 10%','Usable observations'][layer];
+ $('#units').hidden=layer!==0&&layer!==3;
+ $('#legend').textContent=['Median surface temperature','Summers in the hottest 10%','Usable observations','Median NDVI','Canopy cover in 2021'][layer];
  $('#ramp').style.background='linear-gradient(to right,'+colors.join(',')+')';
- let ticks=layer===0?[32,39,46,53,60].map(n=>Math.round(F?n*1.8+32:n)+'°'):colors.map((_,i)=>i);
+ let ticks=layer===0?[32,39,46,53,60].map(n=>Math.round(F?n*1.8+32:n)+'°'):layer===3?['≤0','0.2','0.4','0.6','0.8','1']:layer===4?['0%','25%','50%','75%','100%']:colors.map((_,i)=>i);
  $('#ticks').innerHTML=ticks.map(t=>'<span>'+t+'</span>').join('');
  let share=study.histogram[4]/study.histogram.reduce((a,b)=>a+b)*100;
+ const v=vegetation.years[year];
  const [title,value,note]=[
  ['County median',temp(a.median),a.dates.length+' daytime scenes · June–August '+a.year+'. Surface temperatures can be much higher than air temperatures.'],
  ['In the hottest 10% every summer',share.toFixed(1)+'%','Share of comparable area, 2022–2025. Dark red marks locations that ranked in the top tenth all four summers.'],
- ['Summer '+a.year,a.dates.length+' scenes',a.coverage+'% of the county had at least three usable readings. Water and cloudy pixels were excluded.']][layer];
+ ['Summer '+a.year,a.dates.length+' scenes',a.coverage+'% of the county had at least three usable readings. Water and cloudy pixels were excluded.'],
+ ['County median NDVI',v.ndvi.toFixed(2),'Higher values mean greener vegetation, including grass and crops. Trees are mapped separately.'],
+ ['Mean canopy cover',vegetation.meanCover.toFixed(1)+'%','2021 Forest Service estimate over land with temperature data in all four summers.']][layer];
  $('#summary').innerHTML='<span class="small">'+title+'</span><b>'+value+'</b><p>'+note+'</p>';
+ if(layer===3){
+   $('#summary').innerHTML+='<p>In '+a.year+', median surface temperature was '+temp(v.low.medianC)+' where 2021 canopy was below 10%, and '+temp(v.high.medianC)+' where it was at least 40%.</p>';
+ }
  inspect();
  if(!ready)return;
- const img=g.createImageData(W,H),d=img.data,r=raw[repeat?4:year],lut=Array.from({length:256},(_,i)=>color(colors,layer===0?(10+i/4-32)/28:i/(colors.length-1)));
+ const img=g.createImageData(W,H),d=img.data,r=raw[layer===4?9:layer===3?year+5:repeat?4:year],lut=Array.from({length:256},(_,i)=>color(colors,layer===0?(10+i/4-32)/28:layer===3?(i-100)/100:layer===4?i/100:i/(colors.length-1)));
  for(let i=0;i<r.length;i+=4){
     const k=r[i+(layer===2?1:0)];
     if(layer===0?k===0:k===255)continue;
@@ -42,9 +51,15 @@ function inspect(){
  const el=$('#inspect');el.classList.toggle('active',!!point);
  if(!point){el.innerHTML='<strong>Explore a location</strong><p>Select a point on the map to compare all four summers.</p>';return}
  const i=4*(Math.floor(point[1]*H)*W+Math.floor(point[0]*W));
- el.innerHTML='<div class="line"><strong>Selected location</strong><button id="clear">Clear</button></div>'+years.map((a,n)=>{
- const k=raw[n][i],count=raw[n][i+1];
- return '<div class="row"><span>'+a.year+'</span><span>'+(k?temp(k/4+10):'No estimate')+'</span><span>'+count+'/'+a.dates.length+' valid</span></div>'}).join('');
+ const cover=raw[9][i];
+ const rows=years.map((a,n)=>{
+   const k=raw[n][i],green=raw[5+n][i],count=raw[layer===3?5+n:n][i+1];
+   const selected=n===year&&layer!==1&&layer!==4;
+   return '<tr class="'+(selected?'current':'')+'"><td>'+a.year+'</td><td>'+(k?temp(k/4+10):'—')+'</td><td>'+(green===255?'—':((green-100)/100).toFixed(2))+'</td><td>'+count+'/'+a.dates.length+'</td></tr>';
+ }).join('');
+ el.innerHTML='<div class="line"><strong>Selected location</strong><button id="clear">Clear</button></div>'+
+   '<table><thead><tr><th>Year</th><th>Surface</th><th>NDVI</th><th>'+(layer===3?'NDVI':'Heat')+' obs.</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+   '<div class="small">2021 tree canopy · '+(cover===255?'No estimate':cover+'%')+'</div>';
  $('#clear').onclick=()=>{point=null;inspect();draw()};
 }
 function draw(){
@@ -103,6 +118,6 @@ new ResizeObserver(()=>{
  const d=devicePixelRatio;canvas.width=canvas.clientWidth*d;canvas.height=canvas.clientHeight*d;ctx.setTransform(d,0,0,d,0,0);draw();
 }).observe(canvas);
 update();
-Promise.all(['2022','2023','2024','2025','repeat'].map(async name=>{
+Promise.all(['2022','2023','2024','2025','repeat',...years.map(y=>y.year+'-ndvi'),'canopy'].map(async name=>{
  let img=new Image();img.src=name+'.png';await img.decode();g.drawImage(img,0,0);return g.getImageData(0,0,W,H).data;
 })).then(data=>{raw=data;ready=true;update()}).catch(()=>{$('#inspect').textContent='Map data unavailable. Open the hosted map or serve the web folder over HTTP.'});

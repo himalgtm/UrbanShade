@@ -21,7 +21,7 @@ def aligned(day):
 
 dest=OUT/'summer'
 dest.mkdir(exist_ok=True)
-web=Path('web')
+web=Path('docs')
 web.mkdir(exist_ok=True)
 with rio.open(OUT/'2025-07-31.tif') as s:
     grid=s.profile

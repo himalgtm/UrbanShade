@@ -18,11 +18,11 @@ class Summer(unittest.TestCase):
             n=read(name+'-count')
             valid=a!=-9999
             np.testing.assert_array_equal(valid,(n>=3)&(n!=255))
-            rgb=np.asarray(Image.open('web/'+name+'.png'))
+            rgb=np.asarray(Image.open('docs/'+name+'.png'))
             np.testing.assert_array_equal(rgb[:,:,1],n)
             self.assertLessEqual(np.max(abs(rgb[:,:,0][valid]/4+10-a[valid])),.12501)
             masks.append((valid,a>=np.percentile(a[valid],90)))
         hot=np.sum([m[1] for m in masks],axis=0)
         hot[~np.logical_and.reduce([m[0] for m in masks])]=255
         np.testing.assert_array_equal(hot,read('persistence'))
-        np.testing.assert_array_equal(hot,np.asarray(Image.open('web/repeat.png')))
+        np.testing.assert_array_equal(hot,np.asarray(Image.open('docs/repeat.png')))

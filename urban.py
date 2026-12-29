@@ -60,7 +60,7 @@ def inventory():
                     raise ValueError('Multiple scenes on '+date)
                 scenes[date] = f
     with (OUT/'scenes.csv').open('w', newline='') as stream:
-        w = csv.writer(stream)
+        w = csv.writer(stream, lineterminator="\n")
         w.writerow(['date','id','scene_cloud_pct','cloud_le_10','ST_B10','QA_PIXEL'])
         for date, f in sorted(scenes.items()):
             cloud = f['properties']['eo:cloud_cover']
