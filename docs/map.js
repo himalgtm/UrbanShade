@@ -16,6 +16,8 @@ function color(list,t){
 }
 function update(){
  $('#mode').selectedIndex=layer;
+ $('#note').textContent=layer>=5?'U.S. Census · ACS 2020–24 · TIGER/Line 2024':'USGS Landsat · USFS · U.S. Census';
+ if(layer>=5){areaSummary();return}
  const a=years[year],repeat=layer===1, colors=palettes[layer];
  $('nav').hidden=$('#yearTitle').hidden=repeat||layer===4;
  $('nav').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===year));
@@ -49,6 +51,7 @@ function update(){
 }
 function inspect(){
  const el=$('#inspect');el.classList.toggle('active',!!point);
+ if(layer>=5){areaDetails(el);return}
  if(!point){el.innerHTML='<strong>Explore a location</strong><p>Select a point on the map to compare all four summers.</p>';return}
  const i=4*(Math.floor(point[1]*H)*W+Math.floor(point[0]*W));
  const cover=raw[9][i];
@@ -60,7 +63,7 @@ function inspect(){
  el.innerHTML='<div class="line"><strong>Selected location</strong><button id="clear">Clear</button></div>'+
    '<table><thead><tr><th>Year</th><th>Surface</th><th>NDVI</th><th>'+(layer===3?'NDVI':'Heat')+' obs.</th></tr></thead><tbody>'+rows+'</tbody></table>'+
    '<div class="small">2021 tree canopy · '+(cover===255?'No estimate':cover+'%')+'</div>';
- $('#clear').onclick=()=>{point=null;inspect();draw()};
+ $('#clear').onclick=()=>{point=null;selectArea();inspect();draw()};
 }
 function draw(){
  const w=canvas.clientWidth,h=canvas.clientHeight,small=w<560;
@@ -69,7 +72,7 @@ function draw(){
  const a=Math.min((w-(small?34:128))/W,(h-(small?50:90))/H)*scale,b=a*W,c=a*H;
  x=Math.max(-b*.49,Math.min(b*.49,x));y=Math.max(-c*.49,Math.min(c*.49,y));
  const l=(w-b)/2+x,t=(h-c)/2+y;
- canvas.bounds=[l,t,b,c];ctx.drawImage(sheet,l,t,b,c);
+ canvas.bounds=[l,t,b,c];if(layer>=5)paintAreas(l,t,b,c);else ctx.drawImage(sheet,l,t,b,c);
  ctx.beginPath();for(const [u,v] of study.boundary)ctx.lineTo(l+u*b,t+v*c);
  ctx.closePath();ctx.strokeStyle='#536e61';ctx.lineWidth=1;ctx.stroke();
  ctx.font='bold '+(small?11:13)+'px Arial';ctx.textAlign='center';ctx.lineJoin='round';
@@ -97,7 +100,7 @@ function pick(X,Y){
  if(!ready)return;
  const [l,t,b,c]=canvas.bounds,u=(X-l)/b,v=(Y-t)/c;
  if(u<0||u>=1||v<0||v>=1||raw[0][4*(Math.floor(v*H)*W+Math.floor(u*W))+1]===255)point=null;
- else point=[u,v];inspect();draw();
+ else point=[u,v];selectArea();inspect();draw();
 }
 let drag;
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.offsetX,e.offsetY,x,y]};

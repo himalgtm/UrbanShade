@@ -7,7 +7,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:ta
 </style>
 <header><svg width="34" height="36" viewBox="0 0 36 36" fill="none" stroke="#185844" stroke-width="2.2"><path d="M3 27C3 13 16 16 16 3M8 31C8 14 22 20 22 3M14 33C14 18 28 24 28 6M20 33C20 23 33 27 33 13M26 33Q33 30 34 24"/></svg><h1>UrbanShade</h1><span>Denton County, TX</span><button onclick="info.showModal()">About the map</button></header>
 <main><aside>
-<label for="mode">Map layer</label><select id="mode"><option>Surface temperature</option><option>Recurring heat</option><option>Observation count</option><option>Vegetation · NDVI</option><option>Tree canopy · 2021</option></select>
+<label for="mode">Map layer</label><select id="mode"><option>Surface temperature</option><option>Recurring heat</option><option>Observation count</option><option>Vegetation · NDVI</option><option>Tree canopy · 2021</option><optgroup label="Census tracts · 2020–24"><option>Poverty rate</option><option>Household income</option><option>Residents aged 65+</option><option>Population density</option></optgroup></select>
 <label id="yearTitle">Summer</label><nav aria-label="Summer"></nav>
 <div><div class="line"><span id="legend"></span><button id="units" title="Switch temperature unit"></button></div><div id="ramp"></div><div class="line" id="ticks"></div></div>
 <article id="summary"></article>
@@ -23,5 +23,10 @@ table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:ta
 <p>NDVI measures greenness from red and near-infrared light. Crops and grass can be very green too. Summer values use at least three valid observations and are displayed to 0.01.</p>
 <p>Tree canopy is a fixed 2021 NLCD estimate on land mapped in all four summers. The temperature comparison groups locations by this baseline. Differences in land use, water availability and development can also affect the result.</p>
 <p><a href="https://data.fs.usda.gov/geodata/rastergateway/treecanopycover/" target="_blank" rel="noopener">USDA Forest Service tree canopy ↗</a></p>
+<details><summary>Census estimates and uncertainty</summary>
+<p>The 2020–24 American Community Survey estimates describe whole tracts. Income is in 2024 dollars. MOE means 90% margin of error. Rate margins are approximate percentage points. A dash indicates an unavailable value. Map colors stop at the upper legend limit.</p>
+<p>Each comparison uses 48 tracts at each end of the ranking. Each tract counts once. Surface temperature is the median of four summer medians. Canopy is the mean across the same mapped cells. Water and missing observations reduce coverage.</p>
+<p>These area comparisons do not measure personal exposure or establish a causal effect. Small differences in survey estimates may be unreliable.</p>
+<a href="https://github.com/himalgtm/UrbanShade/tree/main/results/community" target="_blank" rel="noopener">Tract data and results ↗</a></details>
 <details><summary>Observation dates</summary><div id="dates"></div></details><p><a href="https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-temperature" target="_blank" rel="noopener">USGS temperature data ↗</a></p></dialog>
-<script src="data.js"></script><script src="vegetation.js"></script><script src="map.js"></script></html>
+<script src="data.js"></script><script src="vegetation.js"></script><script src="community.js"></script><script src="tracts.js"></script><script src="map.js"></script></html>

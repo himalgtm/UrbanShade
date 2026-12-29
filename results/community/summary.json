@@ -1,0 +1,68 @@
+{
+  "poverty": {
+    "n": 48,
+    "low": {
+      "poverty": 1.27,
+      "heat": 48.68,
+      "canopy": 7.5
+    },
+    "high": {
+      "poverty": 14.31,
+      "heat": 49.23,
+      "canopy": 6.58
+    }
+  },
+  "income": {
+    "n": 48,
+    "low": {
+      "income": 65637.5,
+      "heat": 49.25,
+      "canopy": 6.46
+    },
+    "high": {
+      "income": 182788.5,
+      "heat": 48.04,
+      "canopy": 7.96
+    }
+  },
+  "older": {
+    "n": 48,
+    "low": {
+      "older": 5.68,
+      "heat": 49.39,
+      "canopy": 5.0
+    },
+    "high": {
+      "older": 18.21,
+      "heat": 47.88,
+      "canopy": 8.43
+    }
+  },
+  "density": {
+    "n": 48,
+    "low": {
+      "density": 319.5,
+      "heat": 47.7,
+      "canopy": 9.96
+    },
+    "high": {
+      "density": 2602.0,
+      "heat": 50.02,
+      "canopy": 4.05
+    }
+  },
+  "sensitivity": {
+    "n": 29,
+    "low": {
+      "poverty": 0.9,
+      "heat": 48.72,
+      "canopy": 7.39
+    },
+    "high": {
+      "poverty": 6.69,
+      "heat": 49.31,
+      "canopy": 4.72
+    },
+    "eligible": 119
+  }
+}
