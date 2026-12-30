@@ -123,4 +123,28 @@ new ResizeObserver(()=>{
 update();
 Promise.all(['2022','2023','2024','2025','repeat',...years.map(y=>y.year+'-ndvi'),'canopy'].map(async name=>{
  let img=new Image();img.src=name+'.png';await img.decode();g.drawImage(img,0,0);return g.getImageData(0,0,W,H).data;
-})).then(data=>{raw=data;ready=true;update()}).catch(()=>{$('#inspect').textContent='Map data unavailable. Open the hosted map or serve the web folder over HTTP.'});
+})).then(data=>{raw=data;ready=true;update();
+ document.querySelectorAll('#findings [data-view]').forEach(button=>button.disabled=false);
+ restoreComparison()}).catch(()=>{$('#inspect').textContent='Map data unavailable. Open the hosted map or serve the web folder over HTTP.'});
+
+// Wait for the initial map bounds before navigating from the findings.
+for(const button of document.querySelectorAll('#findings [data-view]')){
+ button.disabled=!ready;
+ button.onclick=()=>{
+   $('#findings').close();
+   layer=Number(button.dataset.view);
+   point=null;
+   chosen=null;
+   x=y=0;
+   scale=1;
+   if(layer===11)scenario='balanced';
+   update();
+   if(layer===11){
+     const list=$('#shortlist');
+     list.selectedIndex=1;
+     list.dispatchEvent(new Event('change'));
+   }
+   canvas.focus({preventScroll:true});
+   if(window.matchMedia('(max-width:750px)').matches)window.scrollTo(0,0);
+ };
+}

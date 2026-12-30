@@ -1,8 +1,22 @@
-# UrbanShade · Denton County
+# UrbanShade
 
 [Explore the map](https://himalgtm.github.io/UrbanShade/) · [Scene inventory](results/scenes.csv) · [Analysis results](results/vegetation/summary.json)
 
 Where do summer surfaces stay hot, and how green are those locations? Select a point to compare Landsat surface temperature and NDVI across four summers. Use the tree canopy layer to distinguish tree cover from seasonal greenness in grass and crops.
+
+![Summer heat and six tracts for field review in Denton County](docs/urban-shade.png)
+
+[Print map](docs/urban-shade.pdf) · [Tract comparison CSV](results/priority/recurrence.csv) · [Release guide](RELEASE.md)
+
+## Findings from Denton County, 2022–2025
+
+Across 20 summer scenes, 21,472 of 2,528,710 cells with four summer estimates (0.85%) fell in the hottest tenth every summer. That threshold is recalculated each summer.
+
+Six of 193 census tracts ranked in the top ten for planting review under all three scenarios. Only tracts 216.41 and 216.13 contained any four-summer hot cells, with 17 and 3 respectively. Across the six tracts that is 20 of 7,672 mapped cells (0.26%). The highest-ranked tract under balanced weights, 216.35, had none.
+
+A tract can have consistently warm surfaces, low tree cover and high population density without any individual cell crossing the county threshold every year. Use recurrence to locate repeated surface extremes and the tract rankings to plan field visits. Check current canopy, land access and local needs before proposing sites.
+
+The overlay assigns 30 m cell centers to tract polygons in UTM zone 14N. The county total includes 169 valid cells outside the rasterized tracts, including one four-summer hot cell. The tract totals exclude them. These are descriptive counts of grid cells. The thermal sensor has coarser native resolution and neighboring cells are correlated.
 
 ## What we observed
 

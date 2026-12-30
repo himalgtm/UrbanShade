@@ -14,8 +14,20 @@ table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:ta
 #compare th{font-weight:bold}
 #compareClose{font-size:25px;padding:0 6px}
 @media(max-width:480px){#compare{padding:16px}#compare table{font-size:13px}#compare td{padding:3px 0}#compare .margin{display:block;color:#53655d;font-size:12px}}
+#exports{display:flex;gap:8px;margin-top:14px}
+#exports button{flex:1;font-size:14px;padding:8px 0;border:var(--rule);border-radius:5px}
+#pdf{background:var(--green);color:white}
+#manual{width:100%;padding:6px;margin-top:6px}
+header button+button{margin-left:0}
+#findings{width:min(680px,95vw)}
+#findings img{display:block;width:100%;height:auto}
+#findings h3{font:normal 20px Georgia,serif;margin:18px 0 6px}
+#findings p{margin:6px 0 12px}
+#findings button{padding:3px 8px}
+#findings .jump{color:var(--green);text-decoration:underline;padding:3px 0}
+@media(max-width:480px){header{gap:5px;padding:0 10px}header button{min-height:40px}#findings{padding:16px}#findings h2{font-size:25px}header img{width:21px}header h1{font-size:21px}}
 </style>
-<header><img src="urbanshade.svg" alt="" width="34" height="36"><h1>UrbanShade</h1><button onclick="info.showModal()">About the map</button></header>
+<header><img src="urbanshade.svg" alt="" width="34" height="36"><h1>UrbanShade</h1><button onclick="document.getElementById('findings').showModal()">Findings</button><button onclick="info.showModal()">About</button></header>
 <main><aside>
 <label for="mode">Map layer</label><select id="mode"><option>Surface temperature</option><option>Recurring heat</option><option>Observation count</option><option>Vegetation · NDVI</option><option>Tree canopy · 2021</option><optgroup label="Census tracts · 2020–24"><option>Poverty rate</option><option>Household income</option><option>Residents aged 65+</option><option>Population density</option></optgroup><optgroup label="Spatial analysis · 2022–25"><option>Heat clusters</option><option>Heat model</option></optgroup><optgroup label="Planning"><option>Tree planting priority</option></optgroup></select>
 <label id="yearTitle">Summer</label><nav aria-label="Summer"></nav>
@@ -30,7 +42,23 @@ table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:ta
 <p id="reference"></p>
 <label for="otherTract">Compare with</label><select id="otherTract"></select>
 <div id="comparison" aria-live="polite"></div>
+<div id="exports"><button id="copyLink">Copy link</button><button id="pdf">Download PDF</button></div>
+<div id="copyStatus" class="small" role="status"></div>
+<input id="manual" aria-label="Comparison link" readonly hidden>
 <p>Rank 1 has the highest priority for field review. Flagged land still needs a site visit. Survey estimates show 90% margins of error in percentage points.</p>
+</dialog>
+<dialog id="findings" aria-labelledby="findingsTitle">
+<form method="dialog" class="line"><h2 id="findingsTitle">Summer heat in Denton County</h2><button aria-label="Close findings" style="font-size:24px">×</button></form>
+<p>Across 20 Landsat overpasses from 2022 to 2025, 0.85% of the area mapped in all four summers fell in the hottest tenth every summer.</p>
+<a href="urban-shade.pdf" target="_blank" rel="noopener"><img src="urban-shade.png" loading="lazy" width="3600" height="2580" alt="Recurring heat across the county and six consistently high-ranking tracts in the southeast. Open the full map PDF."></a>
+<div class="line"><button class="jump" data-view="1">Explore recurring heat</button><a href="urban-shade.pdf" download>Map PDF</a></div>
+<h3>Where would a field visit help?</h3>
+<p>Six of 193 tracts ranked in the top ten under all three weighting schemes. Only two of the six contained cells in the hottest tenth every summer. The rankings also account for canopy, poverty, age, density and land that warrants inspection.</p>
+<p>Tract 216.35 ranked first under balanced weights. None of its 1,083 mapped cells met the four-summer heat threshold. A site visit could check where shade is missing and whether planting is practical.</p>
+<button class="jump" data-view="11">Locate tract 216.35</button>
+<h3>What does canopy tell us?</h3>
+<p>Median summer surface temperatures were 8.05–9.07 °C lower in areas with at least 40% canopy than in areas below 10%. Land use and moisture also vary. This comparison cannot predict cooling from new trees or personal heat exposure.</p>
+<button class="jump" data-view="4">Explore tree canopy</button>
 </dialog>
 <dialog id="info"><div class="line"><h2>About the map</h2><button onclick="info.close()" aria-label="Close" style="font-size:26px">×</button></div>
 <p>These maps of Denton County, Texas show the temperature of the ground, rooftops and vegetation at daytime satellite overpasses. Air temperature can differ substantially.</p>
@@ -59,4 +87,4 @@ table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:ta
 <p>These area comparisons do not measure personal exposure or establish a causal effect. Small differences in survey estimates may be unreliable.</p>
 <a href="https://github.com/himalgtm/UrbanShade/tree/main/results/community" target="_blank" rel="noopener">Tract data and results ↗</a></details>
 <details><summary>Observation dates</summary><div id="dates"></div></details><p><a href="https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-temperature" target="_blank" rel="noopener">USGS temperature data ↗</a></p></dialog>
-<script src="data.js"></script><script src="vegetation.js"></script><script src="community.js"></script><script src="clusters.js"></script><script src="cluster-view.js"></script><script src="tracts.js"></script><script src="model-data.js"></script><script src="model-view.js"></script><script src="priority-data.js"></script><script src="priority.js"></script><script src="map.js"></script></html>
+<script src="data.js"></script><script src="vegetation.js"></script><script src="community.js"></script><script src="clusters.js"></script><script src="cluster-view.js"></script><script src="tracts.js"></script><script src="model-data.js"></script><script src="model-view.js"></script><script src="priority-data.js"></script><script src="report.js"></script><script src="priority.js"></script><script src="map.js"></script></html>

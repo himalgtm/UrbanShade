@@ -65,10 +65,10 @@ function priorityDetails(el){
 }
 
 // Keep the map selection fixed while browsing a second tract.
-function compareTracts(first){
+function compareTracts(first,otherId){
  const others=Object.values(priorityData.byId).filter(r=>r.geoid!==first.geoid);
  const select=$('#otherTract');
- const previous=select.value;
+ const previous=otherId||select.value;
  const next=others.reduce((a,b)=>rankFor(a)<rankFor(b)?a:b);
  others.sort((a,b)=>a.tract.localeCompare(b.tract,'en',{numeric:true}));
  select.replaceChildren(...others.map(r=>new Option('Tract '+r.tract,r.geoid)));
@@ -90,6 +90,32 @@ function compareTracts(first){
  ];
  function renderComparison(){
    const second=priorityData.byId[select.value];
+   const unit=F?'F':'C';
+   const link=new URL(location.href);
+   link.search="";
+   link.hash=new URLSearchParams({first:first.geoid,second:second.geoid,weight:scenario,unit});
+   const status=$('#copyStatus'),manual=$('#manual');
+   manual.hidden=true;
+   status.textContent='';
+   $('#copyLink').onclick=async()=>{
+     try{
+       await navigator.clipboard.writeText(link.href);
+       status.textContent='Link copied';
+     }catch{
+       manual.value=link.href;
+       manual.hidden=false;
+       manual.select();
+       status.textContent='Copy the selected address below.';
+     }
+   };
+   $('#pdf').onclick=()=>{
+     const file=new Blob([comparisonPDF(first,second,scenario,unit)],{type:'application/pdf'});
+     const download=document.createElement('a');
+     download.href=URL.createObjectURL(file);
+     download.download='UrbanShade-'+first.tract+'-'+second.tract+'-'+scenario+'-'+unit+'.pdf';
+     download.click();
+     setTimeout(()=>URL.revokeObjectURL(download.href),30000);
+   };
    $('#comparison').innerHTML='<table aria-label="Tract rankings and observations"><thead><tr><th>Tract</th><th>'+first.tract+'</th><th>'+second.tract+'</th></tr></thead><tbody>'+
     metrics.map(([label,format,key])=>'<tr class="'+(key===scenario?'current':'')+'"><td>'+label+'</td><td>'+format(first)+'</td><td>'+format(second)+'</td></tr>').join('')+'</tbody></table>';
  }
@@ -97,3 +123,25 @@ function compareTracts(first){
  renderComparison();
  $('#compare').showModal();
 }
+
+function restoreComparison(){
+ if(!ready || !location.hash)return;
+ const params=new URLSearchParams(location.hash.slice(1));
+ const id=params.get('first'),other=params.get('second'),weight=params.get('weight'),unit=params.get('unit');
+ const first=areas.find(a=>a.row.geoid===id);
+ if(!first || id===other || !Object.hasOwn(priorityData.byId,other) ||
+    !Object.hasOwn(priorityData.weights,weight) || !['C','F'].includes(unit))return;
+ scenario=weight;
+ F=unit==='F';
+ layer=11;
+ chosen=first;
+ const [u,v]=clusters.byId[id].focus;
+ point=[u/W,v/H];
+ const [,,b,c]=canvas.bounds;
+ x=(.5-point[0])*b*3/scale;
+ y=(.5-point[1])*c*3/scale;
+ scale=3;
+ update();
+ compareTracts(priorityRow(first),other);
+}
+window.addEventListener('hashchange',restoreComparison);
