@@ -108,3 +108,21 @@ python -m pip install -r requirements.txt
 python model.py
 python -m unittest -v
 ```
+
+## Tree planting priorities · v0.7
+
+Select **Tree planting priority** and choose a weighting scheme. Pick a top-ten tract or click the map to inspect its score and rank range. The [CSV](results/priority/rankings.csv) and [GeoJSON](results/priority/tracts.geojson) contain all three rankings.
+
+| Scenario | Summer surface heat | Low canopy | Vulnerability | Population density | Land flagged for review |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Balanced | 30% | 25% | 20% | 15% | 10% |
+| Heat first | 45% | 25% | 10% | 10% | 10% |
+| Equity first | 20% | 15% | 40% | 15% | 10% |
+
+Each factor uses countywide percentile ranks across 193 tracts, scaled from 0 to 100 with average ranks for ties. Heat uses observed summer 2022–25 surface temperatures. Canopy percentiles are reversed. Vulnerability averages the poverty and age 65+ percentiles. The weighted sum gives the score, with GEOID breaking exact ties. These weights are illustrative choices. Six tracts appear in all three top tens. Tract 216.35 ranks first under balanced weights and second under both alternatives.
+
+The land factor uses the share of mapped cells in each tract passing a 2021 screen. We retain groups of at least four edge-connected 30 m cells in NLCD developed open space or low intensity development (21 or 22), with under 30% impervious surface and under 10% tree canopy. Groups can cross tract boundaries. In [screen.tif](results/priority/screen.tif), 1 means review, 0 excluded and 255 unknown or outside the county. Each retained cell contributes 0.09 ha.
+
+The screen may include private yards and road edges. Check recent imagery, ownership, utilities and field conditions before selecting sites. Rankings do not predict cooling or establish land availability. The scenarios vary weights only and do not propagate survey uncertainty.
+
+Run `python priority.py` from the repository root with the project dependencies installed. It uses the existing community GeoJSON and canopy grid, downloads and caches the 2021 MRLC land cover and impervious layers, and rebuilds the GIS files and browser data.

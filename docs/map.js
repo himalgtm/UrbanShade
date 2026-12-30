@@ -16,7 +16,7 @@ function color(list,t){
 }
 function update(){
  $('#mode').selectedIndex=layer;
- $('#note').textContent=layer===10?'Landsat · NLCD · ACS 2020–24':layer===9?'USGS Landsat · TIGER/Line 2024':layer>=5?'U.S. Census · ACS 2020–24 · TIGER/Line 2024':'USGS Landsat · USFS · U.S. Census';
+ $('#note').textContent=layer>=10?'Landsat · NLCD · ACS 2020–24':layer===9?'USGS Landsat · TIGER/Line 2024':layer>=5?'U.S. Census · ACS 2020–24 · TIGER/Line 2024':'USGS Landsat · USFS · U.S. Census';
  if(layer>=5){areaSummary();return}
  const a=years[year],repeat=layer===1, colors=palettes[layer];
  $('nav').hidden=$('#yearTitle').hidden=repeat||layer===4;
