@@ -126,3 +126,9 @@ The land factor uses the share of mapped cells in each tract passing a 2021 scre
 The screen may include private yards and road edges. Check recent imagery, ownership, utilities and field conditions before selecting sites. Rankings do not predict cooling or establish land availability. The scenarios vary weights only and do not propagate survey uncertainty.
 
 Run `python priority.py` from the repository root with the project dependencies installed. It uses the existing community GeoJSON and canopy grid, downloads and caches the 2021 MRLC land cover and impervious layers, and rebuilds the GIS files and browser data.
+
+## Sharing a comparison · v0.9
+
+Open **Tree planting priority**, select a tract, choose **Compare with another tract**, then select a second tract. **Copy link** preserves the two GEOIDs, weighting and temperature unit. Copy from the published site when sharing externally. A localhost URL points to the recipient's own computer. Links resolve against the data currently hosted at that address.
+
+**Download PDF** creates a one-page report locally with county locator maps, all three rankings, survey margins and source years. Green and rust markers locate the two tracts. Nearby locations share a split marker. Each detail map has its own scale bar. Numbered citations identify the data sources and link to the UrbanShade repository. The report uses the active weighting and temperature unit. No upload or additional service is required.
