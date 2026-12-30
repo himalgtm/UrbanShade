@@ -77,3 +77,34 @@ Run `python spatial.py` after community.py to rebuild the [CSV](results/spatial/
 - Global Moran’s I excludes self-links. Test positive autocorrelation against 99,999 random permutations of the temperature labels with seed 48121. No simulated value reached the observed statistic under either rule. The plus-one p-value is 0.00001.
 - Getis–Ord Gi* includes the focal tract. Standardize its neighborhood sum against the county distribution. Use two-sided absolute permutation tails with the same plus-one correction, then Benjamini–Hochberg adjustment across the 193 local tests separately per rule. Positive and negative z-scores with adjusted p at most 0.05 are flagged hot and cold. Other results are inconclusive.
 - Tracts differ in size, land use and mapped coverage. Adjacent tests share observations. These exploratory results depend on the boundaries, the weight rule and the exchangeability assumption. They describe surface temperatures, not human exposure, causes or planting priorities.
+
+## Heat model · v0.6
+
+Can we estimate observed summer land surface temperature in a part of Denton County that was excluded from training? Choose **Heat model** in the viewer. Switch between the signed error (observed minus predicted) and predicted temperature. Red errors mean the model underestimated heat. Select a tract to see its fold and values. With XGBoost selected, the panel also shows local SHAP contributions. Clear the selection to see mean absolute contributions.
+
+### Validation on 193 tracts
+
+| Model | West–east R² | MAE °C | RMSE °C | South–north R² | MAE °C | RMSE °C |
+|---|---:|---:|---:|---:|---:|---:|
+| Training mean | −0.120 | 1.508 | 1.997 | −0.070 | 1.497 | 1.951 |
+| Linear regression | 0.739 | 0.754 | 0.965 | 0.796 | 0.635 | 0.852 |
+| Random Forest | 0.650 | 0.849 | 1.116 | 0.796 | 0.646 | 0.853 |
+| XGBoost | 0.684 | 0.786 | 1.061 | 0.816 | 0.620 | 0.809 |
+
+Linear regression had the lowest west–east error. XGBoost led south–north. Neither direction is an independent replication. Both use the same tracts. The viewer defaults to the west–east linear model. Compare [fold metrics](results/model/metrics.json), [west–east predictions](results/model/west_east.csv) and [south–north predictions](results/model/south_north.csv). Join either CSV to the tract polygons by geoid.
+
+We sorted projected tract centroids along each axis and split them into five bands of 38–39 tracts. In each run, all tracts in the test band and any tract touching that band at an edge or corner were excluded from training. The remaining 115–142 tracts trained each model with fixed settings. Pooled metrics count each held-out tract once per direction. This design reduces spatial dependence but cannot eliminate it. Boundaries and tract size affect the assessment.
+
+The outcome is the existing 2022–25 tract heat metric. Inputs are the median of the four summer tract NDVI medians, 2021 canopy percentage, 2021 impervious surface percentage and ACS population density. The [MRLC](https://www.mrlc.gov/) WCS source is NLCD_2021_Impervious_L48. Its 30 m values use nearest-neighbor alignment and retain zeros as 0% on mapped land. NDVI and imperviousness use cells with canopy data and valid NDVI in all four summers. Canopy retains the v0.4 mask. Greenness is measured over the same period as heat. This is a retrospective spatial estimate, with no evidence of future forecasting skill or causal cooling effects.
+
+XGBoost computes native TreeSHAP values for held-out tracts only. The fold-specific baseline plus four signed contributions reconstructs each prediction. Average absolute contributions rank greenness first and canopy second in both splits. Correlated inputs can share attribution.
+
+### Reproduce
+
+The static viewer includes results. To refit, use Python 3.12 and run the following from the repository root. The first run downloads the county-area impervious surface raster. Training was tested with the CPU build of XGBoost 3.1.3.
+
+```powershell
+python -m pip install -r requirements.txt
+python model.py
+python -m unittest -v
+```

@@ -5,10 +5,11 @@
 table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin:8px 0}td,th{text-align:right;padding:4px 0;border-bottom:var(--rule)}th{font-weight:400;font-size:12px;color:#586b63}td:first-child,th:first-child{text-align:left}tr.current{font-weight:bold;color:var(--green)}
 @media(max-width:750px){#inspect table{margin:3px 0}td,th{padding:1px 0}}
 #rule{font-size:14px;margin:5px 0 12px;padding:6px}#locate{font-size:14px;color:var(--green);text-decoration:underline;text-underline-offset:3px;margin-top:10px}
+#fit,#bands{font-size:14px;padding:6px;margin:3px 0 9px}#swap{color:var(--green);text-decoration:underline;text-underline-offset:3px;font-size:14px;margin-top:8px}
 </style>
 <header><svg width="34" height="36" viewBox="0 0 36 36" fill="none" stroke="#185844" stroke-width="2.2"><path d="M3 27C3 13 16 16 16 3M8 31C8 14 22 20 22 3M14 33C14 18 28 24 28 6M20 33C20 23 33 27 33 13M26 33Q33 30 34 24"/></svg><h1>UrbanShade</h1><span>Denton County, TX</span><button onclick="info.showModal()">About the map</button></header>
 <main><aside>
-<label for="mode">Map layer</label><select id="mode"><option>Surface temperature</option><option>Recurring heat</option><option>Observation count</option><option>Vegetation · NDVI</option><option>Tree canopy · 2021</option><optgroup label="Census tracts · 2020–24"><option>Poverty rate</option><option>Household income</option><option>Residents aged 65+</option><option>Population density</option></optgroup><optgroup label="Spatial analysis · 2022–25"><option>Heat clusters</option></optgroup></select>
+<label for="mode">Map layer</label><select id="mode"><option>Surface temperature</option><option>Recurring heat</option><option>Observation count</option><option>Vegetation · NDVI</option><option>Tree canopy · 2021</option><optgroup label="Census tracts · 2020–24"><option>Poverty rate</option><option>Household income</option><option>Residents aged 65+</option><option>Population density</option></optgroup><optgroup label="Spatial analysis · 2022–25"><option>Heat clusters</option><option>Heat model</option></optgroup></select>
 <label id="yearTitle">Summer</label><nav aria-label="Summer"></nav>
 <div><div class="line"><span id="legend"></span><button id="units" title="Switch temperature unit"></button></div><div id="ramp"></div><div class="line" id="ticks"></div></div>
 <article id="summary"></article>
@@ -24,7 +25,12 @@ table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:ta
 <p>NDVI measures greenness from red and near-infrared light. Crops and grass can be very green too. Summer values use at least three valid observations and are displayed to 0.01.</p>
 <p>Tree canopy is a fixed 2021 NLCD estimate on land mapped in all four summers. The temperature comparison groups locations by this baseline. Differences in land use, water availability and development can also affect the result.</p>
 <p><a href="https://data.fs.usda.gov/geodata/rastergateway/treecanopycover/" target="_blank" rel="noopener">USDA Forest Service tree canopy ↗</a></p>
-<details open><summary>How to read heat clusters</summary>
+<details><summary>How to read the heat model</summary>
+<p>For each of 193 tracts, estimate the 2022–25 surface temperature using greenness, canopy, paved and built surfaces, and population density. These estimates describe past conditions. They do not forecast future heat.</p>
+<p>Each model trains five times. We hold out one geographic band and exclude its direct neighbors from training. Try both band directions. Each tract contributes one test prediction per direction.</p>
+<p>MAE is average absolute error. RMSE gives more weight to large errors. Higher R² means a closer fit. Map colors stop at the legend limits. Select a tract for its value.</p>
+<p>XGBoost shows how each input shifts its prediction from the model baseline. SHAP values explain model behavior. They cannot establish what planting trees would change.</p></details>
+<details><summary>How to read heat clusters</summary>
 <p>Recurring heat counts unusually hot summers at a point. Heat clusters looks at a tract together with its neighbors. The input is each tract’s median of four summer surface temperature medians.</p>
 <p>Moran’s I tests countywide clustering. Getis–Ord Gi* identifies groups of relatively hot or cool tracts. Results use 99,999 random shuffles and a 5% Benjamini–Hochberg correction. Gray means insufficient evidence of a cluster. A gray area can still be very hot.</p>
 <p>By default, neighbors share a border or corner. Try borders only to see which results depend on that choice. Areas outside the county are excluded.</p></details>
@@ -34,4 +40,4 @@ table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:ta
 <p>These area comparisons do not measure personal exposure or establish a causal effect. Small differences in survey estimates may be unreliable.</p>
 <a href="https://github.com/himalgtm/UrbanShade/tree/main/results/community" target="_blank" rel="noopener">Tract data and results ↗</a></details>
 <details><summary>Observation dates</summary><div id="dates"></div></details><p><a href="https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-temperature" target="_blank" rel="noopener">USGS temperature data ↗</a></p></dialog>
-<script src="data.js"></script><script src="vegetation.js"></script><script src="community.js"></script><script src="clusters.js"></script><script src="cluster-view.js"></script><script src="tracts.js"></script><script src="map.js"></script></html>
+<script src="data.js"></script><script src="vegetation.js"></script><script src="community.js"></script><script src="clusters.js"></script><script src="cluster-view.js"></script><script src="tracts.js"></script><script src="model-data.js"></script><script src="model-view.js"></script><script src="map.js"></script></html>
