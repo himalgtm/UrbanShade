@@ -20,11 +20,11 @@ function selectArea(){
  chosen=point?areas.find(a=>g.isPointInPath(a.path,point[0]*W,point[1]*H,'evenodd')):null;
 }
 function paintAreas(l,t,b,c){
- const [key,,max]=indicators[layer-5];
+ const [key,,max]=indicators[layer-5]||[];
  ctx.save();ctx.translate(l,t);ctx.scale(b/W,c/H);
  ctx.lineJoin='round';ctx.lineWidth=.75*W/b;ctx.strokeStyle='#fffcf0ca';
  for(const a of areas){
-   ctx.fillStyle=a.row[key]==null?'#d5d6d5':'rgb('+color(tractPalette,a.row[key]/max).join(',')+')';
+   ctx.fillStyle=layer===9?clusterColors[clusterOf(a)]:a.row[key]==null?'#d5d6d5':'rgb('+color(tractPalette,a.row[key]/max).join(',')+')';
    ctx.fill(a.path,'evenodd');ctx.stroke(a.path);
  }
  if(chosen){
@@ -34,6 +34,7 @@ function paintAreas(l,t,b,c){
  ctx.restore();
 }
 function areaSummary(){
+ if(layer===9)return clusterSummary();
  const [key,label,,ticks]=indicators[layer-5],s=community.stats[key];
  $('nav').hidden=$('#yearTitle').hidden=true;
  $('#units').hidden=false;
@@ -49,6 +50,7 @@ function areaSummary(){
  inspect();draw();
 }
 function areaDetails(el){
+ if(layer===9)return clusterDetails(el);
  if(!chosen){el.innerHTML='<strong>Explore a tract</strong><p>Select a tract to see local estimates and margins of error.</p>';return}
  const r=chosen.row;
  const number=(n,k)=>n==null?'—':k==='income'&&n===250001?'$250,000+':

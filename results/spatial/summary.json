@@ -1,0 +1,22 @@
+{
+  "n": 193,
+  "seed": 48121,
+  "permutations": 99999,
+  "queen": {
+    "moran": 0.441286,
+    "p": 1e-05,
+    "edges": 587,
+    "hot": 1,
+    "cold": 16,
+    "neutral": 176
+  },
+  "rook": {
+    "moran": 0.443111,
+    "p": 1e-05,
+    "edges": 497,
+    "hot": 1,
+    "cold": 10,
+    "neutral": 182
+  },
+  "agreement": 187
+}

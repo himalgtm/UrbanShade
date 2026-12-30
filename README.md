@@ -59,3 +59,21 @@ Data come from the [2020–24 ACS five-year summary files](https://www2.census.g
 Each tract counts once. We assign 30 m pixel centers to tracts using full boundaries. On cells with four summer estimates and a canopy value, compute the tract median each summer and take the median of those four values. Canopy is the mean 2021 percentage over these same cells. Coverage includes water in its denominator. Only the viewer simplifies boundaries (9 m). The panel compares the lowest and highest 48 tracts by each estimate. It does not weight by population or combine the indicators into a risk score.
 
 The highest-poverty group had a median surface temperature of 49.23 °C and canopy of 6.58%, compared with 48.68 °C and 7.50% for the lowest-poverty group. Poverty margins exceed five points in 70 tracts. Re-ranking the 119 tracts with margins no greater than five points and at least 70% mapped coverage gave 49.31 °C versus 48.72 °C (29 per group). This sensitivity check changes the sample. Geography, land use and survey uncertainty limit interpretation. The differences describe tracts and cannot establish residents’ personal exposure or a causal effect.
+
+## Heat clusters · v0.5
+
+Select **Heat clusters** and use **Find the hot spot** to inspect tract 216.37. Switch between shared borders or corners (queen) and shared borders only (rook). The map shows relative clusters of nearby tract temperatures. Recurring heat answers a different question about repeated high temperatures at individual pixels.
+
+| Neighbors | Moran’s I | Hot | Cold | Inconclusive |
+|---|---:|---:|---:|---:|
+| Border or corner | 0.4413 | 1 | 16 | 176 |
+| Border only | 0.4431 | 1 | 10 | 182 |
+
+Tract 216.37 had a median surface temperature of 51.31 °C and mean baseline canopy of 3.6%. Its neighborhood ranked hot under both rules (adjusted p = 0.0365 and 0.0468 respectively). These tests use the same data, so the second result is a sensitivity check. The border-only result is close to the cutoff. Six cold-spot classifications changed. Gray areas can still have high temperatures.
+
+Run `python spatial.py` after community.py to rebuild the [CSV](results/spatial/clusters.csv), [GeoJSON](results/spatial/clusters.geojson), [summary](results/spatial/summary.json) and browser data. No additional downloads are needed.
+
+- Input is the existing 2022–25 heat measure rounded to 0.01 °C for each of 193 tracts. The graph uses the exported tract polygons, with equal binary weights for each link. Only neighbors inside Denton County count.
+- Global Moran’s I excludes self-links. Test positive autocorrelation against 99,999 random permutations of the temperature labels with seed 48121. No simulated value reached the observed statistic under either rule. The plus-one p-value is 0.00001.
+- Getis–Ord Gi* includes the focal tract. Standardize its neighborhood sum against the county distribution. Use two-sided absolute permutation tails with the same plus-one correction, then Benjamini–Hochberg adjustment across the 193 local tests separately per rule. Positive and negative z-scores with adjusted p at most 0.05 are flagged hot and cold. Other results are inconclusive.
+- Tracts differ in size, land use and mapped coverage. Adjacent tests share observations. These exploratory results depend on the boundaries, the weight rule and the exchangeability assumption. They describe surface temperatures, not human exposure, causes or planting priorities.
