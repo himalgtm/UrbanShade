@@ -49,7 +49,9 @@ function priorityDetails(el){
  (r?'<p>'+temp(r.heat)+' surface · '+r.canopy.toFixed(1)+'% canopy<br>'+r.review_ha.toFixed(2)+' ha flagged for review</p>'+
  (r.poverty_moe>5||r.older_moe>5?'<p>Survey margin exceeds 5 points for poverty or age.</p>':'')+
  (r.coverage<70?'<p>Less than 70% mapped.</p>':''):'')+
+ (r?'<button id="compareOpen">Compare with another tract</button>':'')+
  '<button id="rankDownload">Download all ranks (CSV)</button>';
+ if(r)$('#compareOpen').onclick=()=>compareTracts(r);
  if(r)$('#clear').onclick=()=>{point=null;selectArea();inspect();draw()};
  $('#rankDownload').onclick=()=>{
    const rows=Object.values(priorityData.byId).sort((a,b)=>rankFor(a)-rankFor(b));
@@ -60,4 +62,38 @@ function priorityDetails(el){
    link.download='UrbanShade-'+scenario+'.csv';link.click();
    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
  };
+}
+
+// Keep the map selection fixed while browsing a second tract.
+function compareTracts(first){
+ const others=Object.values(priorityData.byId).filter(r=>r.geoid!==first.geoid);
+ const select=$('#otherTract');
+ const previous=select.value;
+ const next=others.reduce((a,b)=>rankFor(a)<rankFor(b)?a:b);
+ others.sort((a,b)=>a.tract.localeCompare(b.tract,'en',{numeric:true}));
+ select.replaceChildren(...others.map(r=>new Option('Tract '+r.tract,r.geoid)));
+ select.value=previous && previous!==first.geoid?previous:next.geoid;
+ $('#reference').textContent='Selected tract '+first.tract+' · '+$('#scenario').selectedOptions[0].text;
+ const survey=(r,key)=>r[key].toFixed(1)+'%<span class="margin"> ± '+r[key+'_moe'].toFixed(1)+'</span>';
+ const metrics=[
+   ['Balanced',r=>'#'+r.balanced_rank,'balanced'],
+   ['Heat first',r=>'#'+r.heat_rank,'heat'],
+   ['Equity first',r=>'#'+r.equity_rank,'equity'],
+   ['Score / 100',r=>r[scenario+'_score'].toFixed(1)],
+   ['Surface temp.',r=>temp(r.heat)],
+   ['Canopy',r=>r.canopy.toFixed(1)+'%'],
+   ['Poverty',r=>survey(r,'poverty')],
+   ['Age 65+',r=>survey(r,'older')],
+   ['People / km²',r=>Math.round(r.density).toLocaleString('en-US')],
+   ['Flagged land',r=>r.review_ha.toFixed(2)+' ha'],
+   ['Mapped',r=>r.coverage.toFixed(1)+'%']
+ ];
+ function renderComparison(){
+   const second=priorityData.byId[select.value];
+   $('#comparison').innerHTML='<table aria-label="Tract rankings and observations"><thead><tr><th>Tract</th><th>'+first.tract+'</th><th>'+second.tract+'</th></tr></thead><tbody>'+
+    metrics.map(([label,format,key])=>'<tr class="'+(key===scenario?'current':'')+'"><td>'+label+'</td><td>'+format(first)+'</td><td>'+format(second)+'</td></tr>').join('')+'</tbody></table>';
+ }
+ select.onchange=renderComparison;
+ renderComparison();
+ $('#compare').showModal();
 }
